@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Scaffold Studio",
+    "description": "Adds a left-sidebar Scaffold Studio panel that configures the project passport, initializes or repairs the universal agent scaffold, updates the Rust-only gatekeeper, runs verify, and cleans build caches in a registered workspace. It writes only inside that workspace and uses no network."
+  },
+  "nav": "Scaffold"
+}

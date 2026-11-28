@@ -14,6 +14,7 @@ A DSH (DeepSeek Harness) Web plugin that adds **Scaffold Studio** to the left si
 - **Gatekeeper lifecycle** — installs or updates `tools/xtask` (Rust, standard library only) with `verify` and `clean`.
 - **Live status** — required files, `AGENTS.md` lines/120, forbidden `.sh`/`.py`, gatekeeper version, Web stack standard (`vite`, `typescript`, `vitest`, `"strict": true`), and ignore-file parity.
 - **Verification** — runs `verify` and `clean` and shows compact output.
+- **Vite-built bundles** — the browser and Host halves are minified by Vite; no hand-written served JavaScript.
 - **Two languages** — English and Russian only; other DSH locales fall back to English.
 
 ## Requirements
@@ -21,7 +22,7 @@ A DSH (DeepSeek Harness) Web plugin that adds **Scaffold Studio** to the left si
 - DSH with the **Web** profile (`webServer` and `workspaceRegistry`).
 - A registered workspace: the panel operates inside one workspace at a time.
 - Rust toolchain (`cargo`) for the generated gatekeeper.
-- Node.js 24 only for development and tests.
+- Node.js 24 and npm for development, Vite builds, and tests.
 
 ## Install
 
@@ -60,14 +61,15 @@ A DSH (DeepSeek Harness) Web plugin that adds **Scaffold Studio** to the left si
 
 ## Development
 
-- Tests: `node --test test/*.test.js` (19 tests).
-- Client syntax: `node --check client.js`.
+- Install dev dependencies: `npm install` (Vite only; no runtime dependencies).
+- Build: `npm run build` — Vite emits minified `dist/client.js` (CommonJS wrapped in the DSH loader) and `dist/index.js` (ESM Host bundle). `dist/` is committed for direct installs; rebuild after source changes.
+- Tests: `npm test` (20 tests; source Host modules plus the built bundles).
+- Client syntax: `node --check dist/client.js`.
 - Gate: `cargo run --quiet --manifest-path tools/xtask/Cargo.toml -- verify` in the target project.
-- No build step and no runtime dependencies: plain ESM Host code and a loader-format browser module.
 
 ## License
 
-MIT. See `package.json` for the package metadata.
+MIT. See `LICENSE` and `package.json` for the package metadata.
 
 ---
 
@@ -85,6 +87,7 @@ DSH-плагин (DeepSeek Harness) для веб-профиля, который
 - **Гейт** — ставит или обновляет `tools/xtask` (только стандартная библиотека Rust) с командами `verify` и `clean`.
 - **Статус** — обязательные файлы, строки `AGENTS.md`/120, запрещённые `.sh`/`.py`, версия гейта, Web-стандарт (`vite`, `typescript`, `vitest`, `"strict": true`), совпадение ignore-файлов.
 - **Проверка** — запускает `verify` и `clean`, показывает компактный вывод.
+- **Vite-сборка** — браузерная и Host-части минифицируются Vite; в рантайме нет ручного JavaScript.
 - **Два языка** — только русский и английский; остальные локали DSH откатываются на английский.
 
 ### Требования
@@ -92,7 +95,7 @@ DSH-плагин (DeepSeek Harness) для веб-профиля, который
 - DSH с профилем **Web** (`webServer` и `workspaceRegistry`).
 - Зарегистрированный workspace: панель работает в одном workspace за раз.
 - Rust (`cargo`) для сгенерированного гейта.
-- Node.js 24 — только для разработки и тестов.
+- Node.js 24 и npm для разработки, Vite-сборки и тестов.
 
 ### Установка
 
@@ -131,14 +134,15 @@ DSH-плагин (DeepSeek Harness) для веб-профиля, который
 
 ### Разработка
 
-- Тесты: `node --test test/*.test.js` (19 тестов).
-- Синтаксис клиента: `node --check client.js`.
+- Установка dev-зависимостей: `npm install` (только Vite; runtime-зависимостей нет).
+- Сборка: `npm run build` — Vite выдаёт минифицированные `dist/client.js` (CommonJS в обёртке загрузчика DSH) и `dist/index.js` (ESM-бандл Host). `dist/` закоммичен для прямой установки; после изменения исходников пересоберите.
+- Тесты: `npm test` (20 тестов; исходные модули Host и собранные бандлы).
+- Синтаксис клиента: `node --check dist/client.js`.
 - Гейт: `cargo run --quiet --manifest-path tools/xtask/Cargo.toml -- verify` в целевом проекте.
-- Нет шага сборки и runtime-зависимостей: обычный ESM-код Host и браузерный модуль в формате загрузчика DSH.
 
 ### Лицензия
 
-MIT. Метаданные пакета — в `package.json`.
+MIT. См. `LICENSE` и `package.json`.
 
 ---
 

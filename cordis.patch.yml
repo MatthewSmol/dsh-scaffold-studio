@@ -1,0 +1,5 @@
+# Scaffold Studio: one Host row with the sidebar setup panel.
+# The row id is the panel id used by `sidebar.panellist` and `main`.
+- insert:
+    - id: scaffold-studio
+      name: '@local/dsh-scaffold-studio'

@@ -1,7 +1,6 @@
 {
-  "name": "@local/dsh-scaffold-studio",
-  "version": "1.0.0",
-  "private": true,
+  "name": "dsh-scaffold-studio",
+  "version": "0.1.1",
   "type": "module",
   "description": "Left-sidebar setup panel for the universal agent project scaffold.",
   "license": "MIT",
@@ -18,13 +17,15 @@
     "templates",
     "locale/*.json",
     "icon.svg",
+    "assets/icon-512.png",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "vite build --config vite.client.config.js && vite build --config vite.host.config.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "prepublishOnly": "npm run build"
   },
   "dsh": {
     "bundle": {
@@ -40,5 +41,25 @@
   },
   "devDependencies": {
     "vite": "^7.3.8"
+  },
+  "author": "Matthew Smol",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MatthewSmol/dsh-scaffold-studio"
+  },
+  "homepage": "https://github.com/MatthewSmol/dsh-scaffold-studio#readme",
+  "keywords": [
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "scaffold",
+    "agents-md",
+    "gatekeeper"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0-rc.2"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-client-locale": "^0.2.2-rc.5"
   }
 }

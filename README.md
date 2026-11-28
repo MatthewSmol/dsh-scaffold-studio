@@ -2,7 +2,7 @@
 
 **English** · [Русский](#русский)
 
-A DSH (DeepSeek Harness) Web plugin that adds **Scaffold Studio** to the left sidebar. It configures and verifies the universal agent scaffold of a registered workspace: the project passport, the 120-line `AGENTS.md` budget, a dependency-free Rust gatekeeper, ignore files, history, and the four-step delivery workflow.
+A DSH (DeepSeek Harness) Web plugin that adds **Scaffold Studio** to the left sidebar. It configures and verifies the universal agent scaffold of a registered workspace: the project passport, the 120-line `AGENTS.md` budget, a dependency-free Rust gatekeeper, ignore files, history, and the four-step delivery workflow with a subagents orchestration protocol.
 
 > Source: <https://github.com/MatthewSmol/dsh-scaffold-studio>
 

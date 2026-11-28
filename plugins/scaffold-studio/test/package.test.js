@@ -10,7 +10,7 @@ const root = path.resolve(here, '..')
 
 test('manifest, patch, and build outputs are installable', async () => {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
-  assert.equal(pkg.name, '@local/dsh-scaffold-studio')
+  assert.equal(pkg.name, 'dsh-scaffold-studio')
   assert.equal(pkg.main, './dist/index.js')
   assert.equal(pkg.exports['.'], './dist/index.js')
   assert.equal(pkg.exports['./client'], './dist/client.js')
@@ -20,7 +20,7 @@ test('manifest, patch, and build outputs are installable', async () => {
 
   const patch = await readFile(path.join(root, 'cordis.patch.yml'), 'utf8')
   assert.match(patch, /id: scaffold-studio/)
-  assert.match(patch, /@local\/dsh-scaffold-studio/)
+  assert.match(patch, /name: 'dsh-scaffold-studio'/)
 
   for (const file of [
     'dist/client.js',
@@ -58,7 +58,7 @@ test('built client registers the loader factory and exports apply', async () => 
 
   assert.equal(registrations.length, 1)
   const definition = registrations[0]
-  assert.equal(definition.id, '@local/dsh-scaffold-studio')
+  assert.equal(definition.id, 'dsh-scaffold-studio')
   const react = {
     createElement() {},
     Fragment: Symbol('Fragment'),

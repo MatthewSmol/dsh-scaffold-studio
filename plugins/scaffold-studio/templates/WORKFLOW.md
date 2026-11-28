@@ -52,6 +52,31 @@ If the gate cannot pass before the turn ends, revert the patch and report the
 blocker. Never commit a broken state or open a second "fixup" commit in the same
 task.
 
+## 5. SUBAGENTS — parallel work without collisions
+
+Delegate independent subtasks to subagents instead of growing one context.
+The serial steps 1–4 still apply to the final result; this section governs how
+work is split, not whether the protocol is followed.
+
+1. **Zero File Overlap.** Assign each worker an exclusive set of files or one
+   directory (`worker 1 → core/`, `worker 2 → ui/`). Never give two subagents
+   the same file: a shared file is a merge conflict by construction. The
+   orchestrator owns every shared file (manifests, configs, this workflow) and
+   applies worker proposals itself.
+2. **Thin context.** Pass a subagent only its subtask and the 1–2 target files,
+   never the transcript of the whole session. If a subagent needs the plan, it
+   re-reads the 2–4 PLAN paths instead of inheriting the conversation.
+3. **Reviewer subagent.** Before the final commit of a non-trivial task, run a
+   read-only reviewer over `git diff`: missing stubs, leaked secrets or debug
+   output, dead code, weakened tests, and any break of `AGENTS.md` §4. Its
+   findings block the commit until fixed or explicitly waived by the user.
+4. **Integration.** The orchestrator reviews the merged diff, resolves the
+   files no subagent owned, and runs the gatekeeper once on the integrated tree.
+   Subagents never commit; exactly one commit closes the task (§4).
+
+Parallelism is allowed only between genuinely independent subtasks. When two
+candidates touch the same invariant or file, run them sequentially.
+
 ## Final response (<=5 lines)
 - What changed (files).
 - Gatekeeper result.

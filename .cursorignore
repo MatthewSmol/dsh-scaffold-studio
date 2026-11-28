@@ -1,0 +1,18 @@
+# Token/context exclusions. Keep .cursorignore identical to this file.
+# Agents must not traverse or read these paths.
+target/
+build/
+dist/
+node_modules/
+.venv/
+__pycache__/
+.git/
+docs/HISTORY.md
+
+# Binary/media and logs
+*.log
+*.bin
+*.onnx
+*.tflite
+*.mp4
+*.zip

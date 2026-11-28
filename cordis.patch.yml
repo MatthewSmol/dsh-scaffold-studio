@@ -2,4 +2,4 @@
 # The row id is the panel id used by `sidebar.panellist` and `main`.
 - insert:
     - id: scaffold-studio
-      name: '@local/dsh-scaffold-studio'
+      name: 'dsh-scaffold-studio'

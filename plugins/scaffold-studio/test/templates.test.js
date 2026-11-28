@@ -61,6 +61,27 @@ test('gatekeeper template is dependency-free and covers every gate', async () =>
   assert.equal(afterDependencies.trim(), '')
 })
 
+test('WORKFLOW template documents the subagent protocol', async () => {
+  const workflow = await readTemplate('WORKFLOW.md')
+  const lines = workflow.split('\n')
+  if (lines[lines.length - 1] === '') lines.pop()
+  assert.ok(lines.length <= 120, `WORKFLOW template has ${lines.length} lines`)
+  for (const step of ['## 1. PLAN', '## 2. ISOLATED PATCH', '## 3. GATEKEEPER', '## 4. CHECKPOINT']) {
+    assert.ok(workflow.includes(step), `missing ${step}`)
+  }
+  assert.match(workflow, /## 5\. SUBAGENTS/)
+  assert.match(workflow, /Zero File Overlap/)
+  assert.match(workflow, /Thin context/)
+  assert.match(workflow, /Reviewer subagent/)
+})
+
+test('AGENTS template links the subagent protocol', async () => {
+  const template = await readTemplate('AGENTS.md.tpl')
+  assert.match(template, /\*\*Subagents\*\*/)
+  assert.match(template, /WORKFLOW\.md` §5/)
+  assert.match(template, /Vite \+ TypeScript/)
+})
+
 test('the package contains no shell or Python helper files', async () => {
   const found = []
   await walk(root, found)

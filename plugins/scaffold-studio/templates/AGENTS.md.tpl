@@ -18,7 +18,7 @@ Replace every `[...]` placeholder when this scaffold becomes a real project.
 | Path | Responsibility |
 |---|---|
 | `AGENTS.md` | This passport; rules and invariants only. |
-| `WORKFLOW.md` | Mandatory 4-step delivery protocol. |
+| `WORKFLOW.md` | 4-step delivery protocol + subagent orchestration (§5). |
 | `src/` | Product code; add per-module entries here as it grows. |
 | `tests/` | Integration/contract tests; mirror module names. |
 | `tools/xtask/` | Rust-only gatekeeper (standard library only). |
@@ -48,6 +48,12 @@ Rules:
 - Do not paste raw diffs, dependency trees, or full test suites into chat.
 - Update `docs/HISTORY.md` with 2–3 lines per task. History never enters `AGENTS.md`.
 
+**Subagents**
+- Delegate independent subtasks; never split one file between two subagents.
+- Give a subagent only its task and 1–2 target files, not the conversation.
+- Run a read-only reviewer subagent over `git diff` before closing a complex task.
+- Details and the orchestration protocol: `WORKFLOW.md` §5.
+
 ## 4. Contract Invariants
 Non-negotiable unless the user explicitly approves a breaking change:
 - Public API/CLI signatures, flag names, and exit-code meanings stay compatible.
@@ -55,7 +61,9 @@ Non-negotiable unless the user explicitly approves a breaking change:
 - Existing error semantics are preserved unless the task is explicitly about errors.
 - The gatekeeper stays Rust-only, dependency-free, and callable by the documented command.
 - Automation lives only in `tools/xtask`; no `.sh` or `.py` helper scripts.
+- Web/TypeScript stacks use Vite + TypeScript (`strict: true`) + Vitest; the gate runs `tsc`, `vitest`, and `vite build`.
 - `AGENTS.md` stays below 120 lines and never becomes a changelog.
+- `WORKFLOW.md` keeps steps 1–4 and the §5 subagent protocol; a patch may not drop either.
 
 **Before editing:** name the invariants the patch can affect in PLAN.
 **If one must change:** stop, state the impact, and request approval before writing code.

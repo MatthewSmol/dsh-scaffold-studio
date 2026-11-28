@@ -1,4 +1,42 @@
+# Build artifacts
+target/
+build/
+dist/
+out/
+coverage/
+
+# JavaScript
 node_modules/
 npm-debug.log*
-*.log
+yarn-error.log*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# JVM / Kotlin
+.gradle/
+*.class
+
+# IDE / OS noise
+.idea/
+.vscode/
 .DS_Store
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# `tools/xtask` is dependency-free; Cargo regenerates this lockfile
+tools/xtask/Cargo.lock
+
+# Scaffold Studio ships its Vite build output in the plugin package
+!plugins/scaffold-studio/dist/
+!plugins/scaffold-studio/dist/**

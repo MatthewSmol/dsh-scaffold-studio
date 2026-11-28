@@ -1,8 +1,8 @@
 {
   "name": "dsh-scaffold-studio",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Left-sidebar setup panel for the universal agent project scaffold.",
+  "description": "Left-sidebar panel that copies the scaffold template into a new project folder.",
   "license": "MIT",
   "main": "./dist/index.js",
   "exports": {
@@ -53,8 +53,7 @@
     "dsh-bundle",
     "deepseek-harness",
     "scaffold",
-    "agents-md",
-    "gatekeeper"
+    "agents-md"
   ],
   "engines": {
     "dsh": ">=0.2.0-rc.2"

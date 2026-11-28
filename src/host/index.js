@@ -2,11 +2,11 @@
  * Scaffold Studio — Host half.
  *
  * Registers one token-gated POST route and injects the route binding into the
- * page so the left-sidebar panel can read and update the scaffold of a
- * registered workspace.
+ * page so the left-sidebar panel can create a project from the shipped
+ * template.
  */
 import { randomUUID } from 'node:crypto'
-import { ROUTE_PATH, createApi } from './lib/api.js'
+import { ROUTE_PATH, createHandler } from './generate.js'
 
 export const name = 'scaffold-studio'
 
@@ -16,7 +16,7 @@ export const name = 'scaffold-studio'
  */
 export function apply(ctx) {
   const token = randomUUID()
-  const api = createApi(ctx)
+  const handler = createHandler(ctx, token)
 
   ctx.inject(['webServer'], webCtx => {
     webCtx.effect(
@@ -24,7 +24,7 @@ export function apply(ctx) {
         webCtx.webServer.register({
           kind: 'exact',
           path: ROUTE_PATH,
-          handler: (req, res) => api.handleRequest(req, res, token),
+          handler,
         }),
       'scaffold-studio: api route',
     )
@@ -38,5 +38,5 @@ export function apply(ctx) {
     })
   })
 
-  ctx.logger.info('scaffold-studio: sidebar panel ready')
+  ctx.logger.info('scaffold-studio: project generator ready')
 }

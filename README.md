@@ -2,162 +2,142 @@
 
 **English** · [Русский](#русский)
 
-A DSH (DeepSeek Harness) Web plugin that adds **Scaffold Studio** to the left sidebar. It configures and verifies the universal agent scaffold of a registered workspace: the project passport, the 120-line `AGENTS.md` budget, a dependency-free Rust gatekeeper, ignore files, history, and the four-step delivery workflow with a subagents orchestration protocol.
+A DSH (DeepSeek Harness) Web plugin that adds **Scaffold** to the left sidebar and creates a new project from the universal scaffold template: pick a project name and a parent folder, press one button, and the template is copied into `<folder>/<name>` with the project name substituted.
 
 > Source: <https://github.com/MatthewSmol/dsh-scaffold-studio>
 
-## Features
+![New project panel](assets/icon-512.png)
 
-- **Left-sidebar entry** — `Scaffold` in English, `Каркас` in Russian; opens a full main-column page.
-- **Project passport** — edits Name, MVP, Stack, Build, Test and Run in `AGENTS.md` without rewriting the rest of the file.
-- **Scaffold lifecycle** — initializes a clean workspace or repairs only missing files; never overwrites existing files.
-- **Gatekeeper lifecycle** — installs or updates `tools/xtask` (Rust, standard library only) with `verify` and `clean`.
-- **Live status** — required files, `AGENTS.md` lines/120, forbidden `.sh`/`.py`, gatekeeper version, Web stack standard (`vite`, `typescript`, `vitest`, `"strict": true`), and ignore-file parity.
-- **Verification** — runs `verify` and `clean` and shows compact output.
-- **Vite-built bundles** — the browser and Host halves are minified by Vite; no hand-written served JavaScript.
-- **Two languages** — English and Russian only; other DSH locales fall back to English.
+## What it does
+
+- **One screen** — *Project name*, *Target directory* (with a native folder picker when the Host provides one), *Create project*, and a plain status area.
+- **Copies the shipped template** — everything under `templates/` lands in the new folder: `AGENTS.md.tpl`, `WORKFLOW.md`, `aiignore`, `gitignore`, `docs/HISTORY.md`, and the dependency-free `tools/xtask` gatekeeper.
+- **Substitutes placeholders** — `{{NAME}}` and `{{PROJECT_NAME}}` become the project name, `{{DATE}}` becomes today's date, and the remaining passport placeholders become `—`.
+- **Never overwrites** — an existing non-empty destination is refused with an error and nothing is touched.
+- **Three languages** — English, Russian, and Chinese follow the language chosen in DSH *Settings → General → Language*; the sidebar label switches with it.
 
 ## Requirements
 
-- DSH with the **Web** profile (`webServer` and `workspaceRegistry`).
-- A registered workspace: the panel operates inside one workspace at a time.
-- Rust toolchain (`cargo`) for the generated gatekeeper.
-- Node.js 24 and npm for development, Vite builds, and tests.
+- DSH with the **Web** profile (`webServer`).
+- Node.js 24 for development and the Vite builds.
+- A native folder picker is optional: without `directoryPicker` the *Select folder…* button is hidden and the path is typed by hand.
 
 ## Install
 
-1. Get the `dsh-scaffold-studio` package directory (this repository or your local checkout).
-2. In DSH Web open **Plugins → Add plugin** and select the local directory.
-   For automation, `plugin_manager` `install_bundle` accepts the absolute package directory.
-3. Reload the page once: the Host injects `__SCAFFOLD_STUDIO__` into the page HTML.
-4. Open the **Scaffold** / **Каркас** entry in the left sidebar.
+1. Get the `dsh-scaffold-studio` package directory (this repository or a local checkout).
+2. In DSH Web open **Plugins → Add plugin** and select the directory; automation can use `plugin_manager` `install_bundle` with the absolute package path.
+3. Restart the DSH Host once (the Host half mounts at boot), then reload the page.
+4. Open **Scaffold** / **Каркас** in the left sidebar.
 
 ## Usage
 
-1. Select a workspace at the top.
-2. Fill the passport and click **Save passport**. If `AGENTS.md` is absent, fill the fields and click **Initialize scaffold**.
-3. On an older scaffold, click **Update gatekeeper** and confirm the overwrite.
-4. Click **Run verify**; fix every red gate; use **Clean caches** when needed.
+1. Type a project name — a single folder name, no slashes.
+2. Type the parent directory, or press **Select folder…** when the picker is available.
+3. Press **Create project**. The status area reports `Project created at: <path>` and the file count, or an error.
 
-## Operations
-
-| Control | Effect |
+| Result | Meaning |
 |---|---|
-| Save passport | Replaces only the six passport bullet lines and the hard-limit line in `AGENTS.md`. |
-| Initialize scaffold | Writes all eight scaffold files; refuses when `AGENTS.md` already exists. |
-| Repair missing files | Creates only missing scaffold files; never overwrites. |
-| Update gatekeeper | Overwrites `tools/xtask/Cargo.toml` and `src/main.rs` after a two-step confirmation. |
-| Run verify | Runs `cargo run --quiet --manifest-path tools/xtask/Cargo.toml -- verify`. |
-| Clean caches | Runs the same command with `clean` after a two-step confirmation. |
+| `Project created at: …` | The template was copied into the new folder. |
+| `Project name and target directory are both required.` | One of the fields was empty. |
+| `Use a single folder name without slashes or two dots.` | The name would escape the target directory. |
+| `The destination folder already exists and is not empty. Nothing was overwritten.` | Pick another name or another folder. |
+
+## API
+
+One exact POST route, same-origin, protected by a per-process token injected into the page (`__SCAFFOLD_STUDIO__`):
+
+| Operation | Body | Result |
+|---|---|---|
+| `create` | `{ projectName, targetDirectory }` | `{ ok: true, path, files }` |
+| `pick-directory` | — | `{ ok: true, path }` or `{ ok: false, error: { code: 'picker-unavailable' } }` |
+
+Failures are JSON with `{ ok: false, error: { code, reason, message } }`; the panel translates `empty-field`, `invalid-name`, and `target-not-empty`.
 
 ## Safety and limits
 
-- The HTTP route is same-origin, POST-only, and protected by a per-process token injected into the page.
-- A target directory must resolve to a registered workspace or a directory inside one; other paths are rejected.
-- The plugin writes scaffold files only. It makes no network requests, installs no packages, and does not touch Git.
-- `clean` removes only known cache directories and never follows symlinks.
-- The panel is a Web-profile feature; visual verification requires the authenticated DSH page.
-- No Vite or Android application generation: the plugin manages the scaffold and the gate, not the product code.
+- The route is POST-only, token-gated, and makes no network requests.
+- Existing files are never overwritten; a non-empty destination is refused before anything is written.
+- Text files are copied with substitution; binary files (png, jpg, gif, webp, ico, pdf) are copied byte for byte.
+- The plugin does not run Git, install packages, or execute the generated project.
 
 ## Development
 
-- Install dev dependencies: `npm install` (Vite only; no runtime dependencies).
-- Build: `npm run build` — Vite emits minified `dist/client.js` (CommonJS wrapped in the DSH loader) and `dist/index.js` (ESM Host bundle). `dist/` is committed for direct installs; rebuild after source changes.
-- Tests: `npm test` (20 tests; source Host modules plus the built bundles).
-- Client syntax: `node --check dist/client.js`.
-- Gate: `cargo run --quiet --manifest-path tools/xtask/Cargo.toml -- verify` in the target project.
+- Build: `npm run build` — Vite emits minified `dist/client.js` and `dist/index.js`. Rebuild after source changes; both bundles are committed.
+- Tests: `npm test` (13 tests: generator rules, byte-identical binaries, full tree with no placeholders, manifest).
+- Repositories: this package lives in `plugins/scaffold-studio`; the repository root is a small Web project that lets the gatekeeper run `typescript`, `vitest`, and `vite build`.
+- Gate: `cargo run --quiet --manifest-path tools/xtask/Cargo.toml -- verify` from the repository root.
 
 ## License
 
-MIT. See `LICENSE` and `package.json` for the package metadata.
+MIT. See `LICENSE`.
 
 ---
 
 ## Русский
 
-DSH-плагин (DeepSeek Harness) для веб-профиля, который добавляет **«Студию каркаса»** в левую панель. Он настраивает и проверяет универсальный каркас агентского проекта в зарегистрированном workspace: паспорт проекта, бюджет `AGENTS.md` в 120 строк, Rust-гейт без зависимостей, ignore-файлы, историю и 4-шаговый workflow.
+DSH-плагин (DeepSeek Harness) для веб-профиля: добавляет **«Каркас»** в левую панель и создаёт новый проект из универсального шаблона — указать имя проекта и родительскую папку, нажать одну кнопку, и шаблон копируется в `<папка>/<имя>` с подстановкой имени проекта.
 
 > Исходники: <https://github.com/MatthewSmol/dsh-scaffold-studio>
 
-### Возможности
+### Что делает
 
-- **Пункт в левой панели** — «Каркас» (Scaffold), открывает страницу в основной колонке.
-- **Паспорт проекта** — Name, MVP, Stack, Build, Test, Run; правит только эти строки в `AGENTS.md`, не переписывая остальной файл.
-- **Жизненный цикл каркаса** — создаёт каркас с нуля или достраивает только отсутствующие файлы; существующие не перезаписывает.
-- **Гейт** — ставит или обновляет `tools/xtask` (только стандартная библиотека Rust) с командами `verify` и `clean`.
-- **Статус** — обязательные файлы, строки `AGENTS.md`/120, запрещённые `.sh`/`.py`, версия гейта, Web-стандарт (`vite`, `typescript`, `vitest`, `"strict": true`), совпадение ignore-файлов.
-- **Проверка** — запускает `verify` и `clean`, показывает компактный вывод.
-- **Vite-сборка** — браузерная и Host-части минифицируются Vite; в рантайме нет ручного JavaScript.
-- **Два языка** — только русский и английский; остальные локали DSH откатываются на английский.
+- **Один экран** — *Имя проекта*, *Целевая папка* (с системным выбором папки, если хост его предоставляет), *Создать проект* и простая область статуса.
+- **Копирует поставленный шаблон** — всё из `templates/` попадает в новую папку: `AGENTS.md.tpl`, `WORKFLOW.md`, `aiignore`, `gitignore`, `docs/HISTORY.md` и гейт `tools/xtask` без зависимостей.
+- **Подставляет плейсхолдеры** — `{{NAME}}` и `{{PROJECT_NAME}}` → имя проекта, `{{DATE}}` → сегодняшняя дата, остальные поля паспорта → `—`.
+- **Ничего не перезаписывает** — существующая непустая папка отклоняется с ошибкой, файлы не трогаются.
+- **Три языка** — английский, русский и китайский; панель и подпись в сайдбаре следуют выбору в *Settings → General → Language*.
 
 ### Требования
 
-- DSH с профилем **Web** (`webServer` и `workspaceRegistry`).
-- Зарегистрированный workspace: панель работает в одном workspace за раз.
-- Rust (`cargo`) для сгенерированного гейта.
-- Node.js 24 и npm для разработки, Vite-сборки и тестов.
+- DSH с профилем **Web** (`webServer`).
+- Node.js 24 для разработки и сборки Vite.
+- Системный выбор папки необязателен: без `directoryPicker` кнопка «Выбрать папку…» скрыта, путь вводится вручную.
 
 ### Установка
 
-1. Получите каталог пакета `dsh-scaffold-studio` (этот репозиторий или локальная копия).
-2. В DSH Web откройте **Plugins → Add plugin** и выберите локальный каталог.
-   Для автоматизации `plugin_manager` `install_bundle` принимает абсолютный путь к пакету.
-3. Один раз перезагрузите страницу: хост вставляет `__SCAFFOLD_STUDIO__` в HTML страницы.
-4. Откройте пункт **«Каркас»** в левой панели.
+1. Получите каталог пакета `dsh-scaffold-studio` (репозиторий или локальная копия).
+2. В DSH Web откройте **Plugins → Add plugin** и выберите каталог; автоматизация — `plugin_manager` `install_bundle` с абсолютным путём.
+3. Один раз перезапустите хост DSH (хост-часть подключается при старте), затем перезагрузите страницу.
+4. Откройте **«Каркас»** в левой панели.
 
 ### Использование
 
-1. Выберите workspace вверху страницы.
-2. Заполните паспорт и нажмите **«Сохранить паспорт»**. Если `AGENTS.md` нет, заполните поля и нажмите **«Инициализировать каркас»**.
-3. Для старого каркаса нажмите **«Обновить гейт»** и подтвердите перезапись.
-4. Нажмите **«Запустить verify»**; исправьте красные гейты; при необходимости нажмите **«Очистить кэши»**.
+1. Введите имя проекта — одно имя папки, без слэшей.
+2. Введите родительскую папку или нажмите **«Выбрать папку…»**, если выбор доступен.
+3. Нажмите **«Создать проект»**. Статус покажет `Проект создан по пути: …` и число файлов либо ошибку.
 
-### Операции
-
-| Действие | Что делает |
+| Результат | Значение |
 |---|---|
-| Сохранить паспорт | Меняет только шесть строк паспорта и строку hard limit в `AGENTS.md`. |
-| Инициализировать каркас | Пишет все восемь файлов каркаса; отказывается, если `AGENTS.md` уже существует. |
-| Достроить файлы | Создаёт только отсутствующие файлы каркаса; ничего не перезаписывает. |
-| Обновить гейт | Перезаписывает `tools/xtask/Cargo.toml` и `src/main.rs` после подтверждения в два шага. |
-| Запустить verify | Запускает `cargo run --quiet --manifest-path tools/xtask/Cargo.toml -- verify`. |
-| Очистить кэши | Запускает ту же команду с `clean` после подтверждения в два шага. |
+| `Проект создан по пути: …` | Шаблон скопирован в новую папку. |
+| `Нужны и имя проекта, и целевая папка.` | Одно из полей пустое. |
+| `Укажите одно имя папки без слэшей и двух точек.` | Имя вышло бы за пределы целевой папки. |
+| `Целевая папка уже существует и не пуста. Ничего не перезаписано.` | Выберите другое имя или папку. |
+
+### API
+
+Один точный POST-маршрут, same-origin, защищён токеном процесса, вставленным в страницу (`__SCAFFOLD_STUDIO__`):
+
+| Операция | Тело | Результат |
+|---|---|---|
+| `create` | `{ projectName, targetDirectory }` | `{ ok: true, path, files }` |
+| `pick-directory` | — | `{ ok: true, path }` или `{ ok: false, error: { code: 'picker-unavailable' } }` |
+
+Ошибки — JSON `{ ok: false, error: { code, reason, message } }`; панель переводит коды `empty-field`, `invalid-name`, `target-not-empty`.
 
 ### Безопасность и ограничения
 
-- HTTP-маршрут same-origin, только POST, защищён токеном на процесс, который вставляется в страницу.
-- Целевой каталог должен совпадать с зарегистрированным workspace или лежать внутри него; остальные пути отклоняются.
-- Плагин пишет только файлы каркаса. Он не делает сетевых запросов, не ставит пакеты и не трогает Git.
-- `clean` удаляет только известные каталоги кэшей и не обходит symlink’и.
-- Панель доступна только в Web-профиле; визуальная проверка требует аутентифицированной страницы DSH.
-- Плагин не генерирует Vite- или Android-приложение: он управляет каркасом и гейтом, а не кодом продукта.
+- Маршрут только POST, с токеном, без сетевых запросов.
+- Существующие файлы не перезаписываются; непустая папка отклоняется до записи.
+- Текстовые файлы копируются с подстановкой, бинарные (png, jpg, gif, webp, ico, pdf) — байт в байт.
+- Плагин не запускает Git, не ставит пакеты и не исполняет созданный проект.
 
 ### Разработка
 
-- Установка dev-зависимостей: `npm install` (только Vite; runtime-зависимостей нет).
-- Сборка: `npm run build` — Vite выдаёт минифицированные `dist/client.js` (CommonJS в обёртке загрузчика DSH) и `dist/index.js` (ESM-бандл Host). `dist/` закоммичен для прямой установки; после изменения исходников пересоберите.
-- Тесты: `npm test` (20 тестов; исходные модули Host и собранные бандлы).
-- Синтаксис клиента: `node --check dist/client.js`.
-- Гейт: `cargo run --quiet --manifest-path tools/xtask/Cargo.toml -- verify` в целевом проекте.
+- Сборка: `npm run build` — Vite кладёт минифицированные `dist/client.js` и `dist/index.js`; после изменений исходников пересобирайте, обе части коммитятся.
+- Тесты: `npm test` (13 тестов: правила генератора, бинарники байт в байт, полное дерево без плейсхолдеров, манифест).
+- Устройство репозитория: пакет живёт в `plugins/scaffold-studio`; корень — небольшой Web-проект, чтобы гейткипер мог запускать `typescript`, `vitest` и `vite build`.
+- Гейт: `cargo run --quiet --manifest-path tools/xtask/Cargo.toml -- verify` из корня репозитория.
 
 ### Лицензия
 
-MIT. См. `LICENSE` и `package.json`.
-
----
-
-## Support / Поддержка
-
-If Scaffold Studio saves you time, you can support its development.
-Если «Студия каркаса» экономит ваше время, можно поддержать разработку.
-
-| Network | Address |
-|---|---|
-| BTC | `bc1qmvw20wke93dtnf0hzzuqlg0fxkgxfxsnsz9xe7` |
-| ETH | `0x6888d4d2Bbc1776432AA32e02f50DdBeFDeE31Af` |
-| SOL | `AXAMj68npvibHCg1hNqX7b51iGTeQqKuMeaQY6asmoXL` |
-| GRAM (TON) | `UQAH2_xVEAa2AkTfvZ5f5c_kLwJ7JflcEMgcKb4rWucC41q5` |
-| ADA | `addr1q9lclrf04dvdfnv9n2u0nxf3ps4lwsuc0ptmuha4nk5cnxq0w5zns4f6a2qjrdnaklkgxdgmhy7tqeg99ut4enzkx84s08dqty` |
-| TRX | `TCrfaBYqi4ar7n2FwrtvxT2exvbbYcToNq` |
-
-Thank you! · Спасибо!
+MIT. См. `LICENSE`.
